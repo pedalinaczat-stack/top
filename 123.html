@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>GrowthFlow — сон, чтение, развитие</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <style>
+    :root{
+      --bg:#020617;
+      --bg2:#030712;
+      --bg-card:rgba(15,23,42,0.98);
+      --glass:rgba(15,23,42,0.92);
+      --border:rgba(148,163,184,0.3);
+      --accent:#a855f7;
+      --accent-soft:rgba(168,85,247,0.16);
+      --accent2:#22d3ee;
+      --accent2-soft:rgba(34,211,238,0.16);
+      --text:#e5e7eb;
+      --text-muted:#9ca3af;
+      --radius:20px;
+      --shadow:0 20px 40px rgba(15,23,42,0.85);
+      --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:var(--font);
+      background:radial-gradient(circle at top,#0f172a 0,#020617 40%,#000 100%);
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+    }
+    .app{
+      width:100%;
+      max-width:480px;
+      min-height:100vh;
+      padding:10px 10px 80px;
+      position:relative;
+    }
+    @media(min-width:768px){
+      .app{padding:16px 0 90px;}
+    }
+
+    .header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      margin-bottom:10px;
+    }
+    .header-card{
+      border-radius:26px;
+      border:1px solid rgba(148,163,184,0.45);
+      background:linear-gradient(135deg,rgba(15,23,42,0.96),rgba(24,24,48,0.98));
+      padding:10px 14px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(18px);
+    }
+    .header-top{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .header-title{
+      font-size:1rem;
+      font-weight:600;
+      letter-spacing:0.03em;
+    }
+    .header-sub{
+      font-size:.78rem;
+      color:var(--text-muted);
+      margin-top:2px;
+    }
+    .header-right{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      align-items:flex-end;
+    }
+    .header-chip{
+      font-size:.74rem;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.55);
+      background:rgba(15,23,42,0.98);
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      white-space:nowrap;
+    }
+    .header-chip span.icon{font-size:.9rem}
+    .header-chip-soft{
+      font-size:.72rem;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px dashed rgba(148,163,184,0.4);
+      background:rgba(15,23,42,0.96);
+      color:var(--text-muted);
+    }
+    .header-bottom{
+      display:flex;
+      justify-content:space-between;
+      margin-top:5px;
+      gap:8px;
+      align-items:center;
+    }
+    .header-date{
+      font-size:.82rem;
+      font-weight:500;
+    }
+    .header-meta{
+      font-size:.74rem;
+      color:var(--text-muted);
+      text-align:right;
+    }
+
+    main{margin-top:10px;}
+    .view{display:none;}
+    .view-active{display:block;}
+
+    .card{
+      background:var(--bg-card);
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      padding:10px 12px;
+      margin-bottom:10px;
+      box-shadow:var(--shadow);
+    }
+    .card-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:8px;
+      margin-bottom:4px;
+    }
+    .card-title{
+      font-size:.9rem;
+      font-weight:500;
+    }
+    .card-sub{
+      font-size:.75rem;
+      color:var(--text-muted);
+      text-align:right;
+    }
+
+    .muted{font-size:.76rem;color:var(--text-muted);}
+    .muted-sm{font-size:.72rem;color:var(--text-muted);}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 9px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.5);
+      background:rgba(15,23,42,0.96);
+      font-size:.72rem;
+      color:var(--text-muted);
+    }
+    .pill span.icon{font-size:.88rem;}
+    .pill-accent{
+      border-color:rgba(168,85,247,0.85);
+      background:var(--accent-soft);
+      color:#f5e9ff;
+    }
+    .pill-good{
+      border-color:rgba(34,197,94,0.85);
+      background:rgba(34,197,94,0.14);
+      color:#bbf7d0;
+    }
+    .pill-bad{
+      border-color:rgba(239,68,68,0.9);
+      background:rgba(239,68,68,0.12);
+      color:#fecaca;
+    }
+
+    .field{margin-top:6px;display:flex;flex-direction:column;gap:3px;}
+    .field-label{font-size:.75rem;color:var(--text-muted);}
+    .input,.select,textarea{
+      width:100%;
+      border-radius:12px;
+      border:1px solid #111827;
+      background:var(--bg2);
+      padding:7px 9px;
+      font-size:.8rem;
+      color:var(--text);
+      outline:none;
+    }
+    .input::placeholder,textarea::placeholder{color:rgba(148,163,184,0.7);}
+    textarea{resize:vertical;min-height:50px;max-height:120px;}
+
+    .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+    .btn{
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.55);
+      background:rgba(15,23,42,0.98);
+      color:var(--text);
+      font-size:.76rem;
+      padding:5px 10px;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      cursor:pointer;
+    }
+    .btn span.icon{font-size:.9rem;}
+    .btn-primary{
+      border:none;
+      background:linear-gradient(135deg,var(--accent),#ec4899);
+      color:#020617;
+      font-weight:500;
+    }
+    .btn-ghost{
+      background:rgba(15,23,42,0.9);
+    }
+
+    .stat-row{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      margin-top:4px;
+    }
+    .stat-item{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .stat-label{
+      width:90px;
+      font-size:.75rem;
+      color:var(--text-muted);
+    }
+    .stat-bar{
+      flex:1;
+      height:6px;
+      border-radius:999px;
+      background:#020617;
+      overflow:hidden;
+    }
+    .stat-fill{
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,var(--accent2),var(--accent));
+      width:0;
+    }
+    .stat-val{
+      width:46px;
+      font-size:.74rem;
+      text-align:right;
+      color:var(--text-muted);
+    }
+
+    .tag-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+    .tag{
+      padding:3px 7px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.6);
+      background:rgba(15,23,42,0.98);
+      font-size:.72rem;
+      color:var(--text-muted);
+    }
+
+    .list-item{
+      margin-top:5px;
+      padding:7px 8px;
+      border-radius:12px;
+      border:1px solid rgba(31,41,55,0.9);
+      background:var(--glass);
+      font-size:.78rem;
+    }
+    .list-item-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:6px;
+      margin-bottom:2px;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:2px 7px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.6);
+      background:rgba(15,23,42,0.96);
+      font-size:.68rem;
+      color:var(--text-muted);
+    }
+    .chip-good{
+      border-color:rgba(34,197,94,0.9);
+      background:rgba(34,197,94,0.18);
+      color:#bbf7d0;
+    }
+
+    .home-today-grid{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-top:4px;
+    }
+    .home-block{
+      padding:7px 8px;
+      border-radius:14px;
+      border:1px solid rgba(31,41,55,0.9);
+      background:radial-gradient(circle at top left,rgba(56,189,248,0.08),rgba(15,23,42,0.96));
+      font-size:.78rem;
+    }
+    .home-block-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:6px;
+      margin-bottom:2px;
+    }
+    .home-block-title{font-size:.78rem;font-weight:500;}
+    .home-block-sub{font-size:.72rem;color:var(--text-muted);}
+
+    .bottom-nav{
+      position:fixed;
+      left:0;right:0;bottom:0;
+      display:flex;
+      justify-content:center;
+      z-index:30;
+    }
+    .bottom-nav-inner{
+      width:100%;
+      max-width:480px;
+      padding:6px 10px 12px;
+    }
+    .bottom-nav-card{
+      border-radius:999px;
+      background:rgba(15,23,42,0.98);
+      border:1px solid rgba(129,140,248,0.85);
+      display:flex;
+      gap:4px;
+      padding:4px;
+      box-shadow:var(--shadow);
+    }
+    .nav-btn{
+      flex:1;
+      border:none;
+      border-radius:999px;
+      background:transparent;
+      color:var(--text-muted);
+      font-size:.72rem;
+      padding:4px 4px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      cursor:pointer;
+    }
+    .nav-btn span.icon{font-size:.95rem;}
+    .nav-btn-active{
+      background:linear-gradient(135deg,rgba(129,140,248,0.3),rgba(236,72,153,0.35));
+      color:#f9fafb;
+      box-shadow:0 0 0 1px rgba(129,140,248,0.8);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-card">
+      <div class="header-top">
+        <div>
+          <div class="header-title" id="header-title">GrowthFlow</div>
+          <div class="header-sub" id="header-sub">Сон · чтение · развитие в одном месте.</div>
+        </div>
+        <div class="header-right">
+          <div class="header-chip" id="header-clock">
+            <span class="icon">⏱️</span><span>--:--</span>
+          </div>
+          <div class="header-chip-soft" id="header-daylabel">Сегодня</div>
+        </div>
+      </div>
+      <div class="header-bottom">
+        <div class="header-date" id="header-date"></div>
+        <div class="header-meta" id="header-meta"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="view-home" class="view view-active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Сегодня</div>
+          <div class="card-sub" id="home-meta"></div>
+        </div>
+        <div class="home-today-grid" id="home-today"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Мини-задачи дня</div>
+          <div class="card-sub" id="home-growth-meta"></div>
+        </div>
+        <div id="home-growth-list"></div>
+      </div>
+    </section>
+
+    <!-- SLEEP -->
+    <section id="view-sleep" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Сон · последние ночи</div>
+          <div class="card-sub" id="sleep-meta"></div>
+        </div>
+        <div id="sleep-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Запись сна</div>
+          <div class="card-sub" id="sleep-form-meta"></div>
+        </div>
+        <div class="field">
+          <div class="field-label">Дата ночи</div>
+          <input class="input" type="date" id="sleep-date">
+        </div>
+        <div class="field">
+          <div class="field-label">Во сколько лёг</div>
+          <input class="input" type="time" id="sleep-start">
+        </div>
+        <div class="field">
+          <div class="field-label">Во сколько проснулся</div>
+          <input class="input" type="time" id="sleep-end">
+        </div>
+        <div class="field">
+          <div class="field-label">Качество сна (1–5)</div>
+          <input class="input" type="number" id="sleep-quality" min="1" max="5" placeholder="3">
+        </div>
+        <div class="field">
+          <div class="field-label">Комментарий</div>
+          <textarea class="input" id="sleep-note" placeholder="Кофе, поздний скролл, стресс и т.д."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="sleep-save"><span class="icon">💾</span><span>Сохранить ночь</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- READING -->
+    <section id="view-reading" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Чтение · сегодня</div>
+          <div class="card-sub" id="read-today-meta"></div>
+        </div>
+        <div class="field">
+          <div class="field-label">Книга</div>
+          <select class="select" id="read-book-select"></select>
+        </div>
+        <div class="field">
+          <div class="field-label">Страниц сегодня</div>
+          <input class="input" type="number" id="read-pages" placeholder="например, 15">
+        </div>
+        <div class="field">
+          <div class="field-label">Минут чтения (необязательно)</div>
+          <input class="input" type="number" id="read-minutes" placeholder="или по минутам">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="read-save"><span class="icon">✅</span><span>Добавить сессию</span></button>
+        </div>
+        <div class="muted-sm" id="read-today-sessions"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Книги</div>
+          <div class="card-sub" id="books-meta"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="book-add"><span class="icon">➕</span><span>Добавить книгу</span></button>
+        </div>
+        <div id="books-list"></div>
+      </div>
+    </section>
+
+    <!-- GROWTH -->
+    <section id="view-growth" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Развитие · сегодня</div>
+          <div class="card-sub" id="growth-today-meta"></div>
+        </div>
+        <div id="growth-today-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Навыки и привычки</div>
+          <div class="card-sub" id="growth-tasks-meta"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="growth-add"><span class="icon">➕</span><span>Добавить пункт</span></button>
+        </div>
+        <div id="growth-task-list"></div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Сон · 7 дней</div>
+          <div class="card-sub" id="stats-sleep-meta"></div>
+        </div>
+        <div class="stat-row" id="stats-sleep-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Чтение · 7 дней</div>
+          <div class="card-sub" id="stats-read-meta"></div>
+        </div>
+        <div class="stat-row" id="stats-read-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Развитие · 7 дней</div>
+          <div class="card-sub" id="stats-growth-meta"></div>
+        </div>
+        <div class="stat-row" id="stats-growth-bars"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Профиль и цели</div>
+          <div class="card-sub" id="settings-meta"></div>
+        </div>
+        <div class="field">
+          <div class="field-label">Имя / ник</div>
+          <input class="input" id="settings-name" placeholder="Как к тебе обращаться?">
+        </div>
+        <div class="field">
+          <div class="field-label">Цель по сну (часов/ночь)</div>
+          <input class="input" type="number" id="settings-sleep-goal" step="0.5">
+        </div>
+        <div class="field">
+          <div class="field-label">Цель по чтению (страниц/день)</div>
+          <input class="input" type="number" id="settings-read-goal">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="settings-save"><span class="icon">💾</span><span>Сохранить</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Данные</div>
+          <div class="card-sub"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="export-json"><span class="icon">📤</span><span>Экспорт JSON</span></button>
+          <label class="btn btn-ghost">
+            <span class="icon">📥</span><span>Импорт JSON</span>
+            <input type="file" id="import-json" accept="application/json" style="display:none;">
+          </label>
+        </div>
+        <div class="muted-sm" style="margin-top:4px;">Всё хранится локально в браузере. JSON — полный бэкап.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <div class="bottom-nav-card">
+        <button class="nav-btn nav-btn-active" data-view="home"><span class="icon">🏠</span><span>Дом</span></button>
+        <button class="nav-btn" data-view="sleep"><span class="icon">🌙</span><span>Сон</span></button>
+        <button class="nav-btn" data-view="reading"><span class="icon">📚</span><span>Чтение</span></button>
+        <button class="nav-btn" data-view="growth"><span class="icon">🚀</span><span>Рост</span></button>
+        <button class="nav-btn" data-view="stats"><span class="icon">📈</span><span>Статы</span></button>
+        <button class="nav-btn" data-view="settings"><span class="icon">⚙️</span><span>Сет</span></button>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "growthflow_v1";
+
+let state = {
+  profile:{
+    name:"",
+    sleepGoal:7,
+    readGoal:20
+  },
+  sleepEntries:[], // {id,date,start,end,hours,quality,note}
+  books:[],        // {id,title,author,totalPages,pagesRead}
+  readingSessions:[], // {id,date,bookId,pages,minutes}
+  growthTasks:[],     // {id,title,category,freq,active}
+  growthChecks:{},    // date -> {taskId: true}
+  meta:{created:null}
+};
+
+function todayKey(){
+  const d=new Date();
+  d.setHours(0,0,0,0);
+  return d.toISOString().slice(0,10);
+}
+function formatDateShort(str){
+  if(!str)return "";
+  const d=new Date(str);
+  if(isNaN(d))return str;
+  const dd=String(d.getDate()).padStart(2,"0");
+  const mm=String(d.getMonth()+1).padStart(2,"0");
+  return dd+"."+mm;
+}
+function russianWeekday(d){
+  const names=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+  return names[d.getDay()];
+}
+function setText(id,txt){
+  const el=document.getElementById(id);
+  if(el)el.textContent=txt;
+}
+function genId(p){return p+"_"+Math.random().toString(36).slice(2,10);}
+
+function calcSleepHours(start,end){
+  if(!start || !end) return null;
+  const [sh,sm] = start.split(":").map(Number);
+  const [eh,em] = end.split(":").map(Number);
+  if(isNaN(sh)||isNaN(sm)||isNaN(eh)||isNaN(em)) return null;
+  let s = sh*60+sm;
+  let e = eh*60+em;
+  if(e<=s) e+=24*60;
+  return (e-s)/60;
+}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const obj=JSON.parse(raw);
+      if(obj && typeof obj==="object") state=obj;
+    }
+  }catch(e){console.error(e);}
+  if(!state.meta || !state.meta.created) state.meta={created:todayKey()};
+  if(!Array.isArray(state.sleepEntries))state.sleepEntries=[];
+  if(!Array.isArray(state.books))state.books=[];
+  if(!Array.isArray(state.readingSessions))state.readingSessions=[];
+  if(!Array.isArray(state.growthTasks)||!state.growthTasks.length){
+    state.growthTasks=[
+      {id:genId("gt"),title:"Английский · 20 минут",category:"ум",freq:"daily",active:true},
+      {id:genId("gt"),title:"Движение / спорт",category:"тело",freq:"daily",active:true},
+      {id:genId("gt"),title:"Навык / проект",category:"дело",freq:"daily",active:true}
+    ];
+  }
+  if(!state.growthChecks)state.growthChecks={};
+  if(!state.profile)state.profile={name:"",sleepGoal:7,readGoal:20};
+}
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){console.error(e);}
+}
+
+/* HEADER */
+function updateHeader(){
+  const now=new Date();
+  const time = now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  const dateStr = now.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  setText("header-clock",time);
+  setText("header-date",dateStr);
+  setText("header-daylabel",russianWeekday(now));
+
+  const created = new Date(state.meta.created||todayKey());
+  created.setHours(0,0,0,0);
+  const days = 1+Math.floor((now-created)/(1000*60*60*24));
+  const name = state.profile.name || "";
+  if(name){
+    setText("header-title","GrowthFlow · "+name);
+  }else{
+    setText("header-title","GrowthFlow");
+  }
+  setText("header-meta",`день ${days} · цель сна ≥ ${state.profile.sleepGoal} ч · чтение ≥ ${state.profile.readGoal} стр`);
+}
+
+/* HOME */
+function renderHome(){
+  const t = todayKey();
+  const todaySessions = state.readingSessions.filter(s=>s.date===t);
+  const pagesToday = todaySessions.reduce((sum,s)=>sum+(s.pages||0),0);
+
+  const todayChecks = state.growthChecks[t] || {};
+  const activeTasks = state.growthTasks.filter(g=>g.active);
+  const totalTasks = activeTasks.length;
+  const doneTasks = activeTasks.reduce((n,g)=>n+(todayChecks[g.id]?1:0),0);
+
+  const sleepSorted = state.sleepEntries.slice().sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+  const lastSleep = sleepSorted[0] || null;
+  const sleepGoal = state.profile.sleepGoal||7;
+  const readGoal = state.profile.readGoal||20;
+
+  let metaParts=[];
+  if(lastSleep && lastSleep.hours!=null) metaParts.push(`сон ${lastSleep.hours.toFixed(1)} ч`);
+  if(pagesToday) metaParts.push(`страниц сегодня ${pagesToday}`);
+  if(totalTasks) metaParts.push(`рост ${doneTasks}/${totalTasks}`);
+  setText("home-meta", metaParts.length?metaParts.join(" · "):"Пока без записей за сегодня.");
+
+  const todayBox=document.getElementById("home-today");
+  todayBox.innerHTML="";
+
+  // Блок сна
+  const sleepBlock=document.createElement("div");
+  sleepBlock.className="home-block";
+  let sleepStatusText="Нет записей сна.";
+  let sleepSub="Запиши хотя бы последнюю ночь, чтобы видеть динамику.";
+  let pillClass="";
+  if(lastSleep && lastSleep.hours!=null){
+    const diff = lastSleep.hours - sleepGoal;
+    sleepStatusText=`${lastSleep.hours.toFixed(1)} ч · цель ${sleepGoal} ч`;
+    if(diff>=0.3){
+      pillClass="pill-good";
+      sleepSub="Ты выспался относительно своей цели.";
+    }else if(diff<=-0.7){
+      pillClass="pill-bad";
+      sleepSub="Меньше цели — постарайся сегодня лечь раньше.";
+    }else{
+      sleepSub="Близко к цели, но есть куда докрутить.";
+    }
+  }
+  sleepBlock.innerHTML=
+    `<div class="home-block-header">
+       <div class="home-block-title">Сон</div>
+       <div class="home-block-sub">${lastSleep?formatDateShort(lastSleep.date):"—"}</div>
+     </div>
+     <div class="muted-sm">${sleepStatusText}</div>
+     <div class="muted-sm" style="margin-top:2px;">${sleepSub}</div>`;
+  todayBox.appendChild(sleepBlock);
+
+  // Блок чтения
+  const readBlock=document.createElement("div");
+  readBlock.className="home-block";
+  let readText=`${pagesToday} стр · цель ${readGoal} стр`;
+  let readSub="";
+  if(pagesToday===0){
+    readSub="Начни с 5–10 страниц, чтобы запустить цепочку.";
+  }else if(pagesToday>=readGoal){
+    readSub="Цель на сегодня закрыта. Всё остальное — бонус.";
+  }else{
+    const left = readGoal-pagesToday;
+    readSub=`До цели ещё примерно ${left} стр.`;
+  }
+  readBlock.innerHTML=
+    `<div class="home-block-header">
+        <div class="home-block-title">Чтение</div>
+        <div class="home-block-sub">сегодня</div>
+     </div>
+     <div class="muted-sm">${readText}</div>
+     <div class="muted-sm" style="margin-top:2px;">${readSub}</div>`;
+  todayBox.appendChild(readBlock);
+
+  // Блок роста
+  const growthBlock=document.createElement("div");
+  growthBlock.className="home-block";
+  let gText = totalTasks? `${doneTasks}/${totalTasks} пунктов выполнено`:"Пункты развития ещё не заданы.";
+  let gSub="";
+  if(totalTasks){
+    const perc=Math.round(doneTasks/totalTasks*100);
+    if(perc>=80) gSub="Сильный день по развитию. Главное — повторить завтра.";
+    else if(perc>=40) gSub="Средний прогресс. Можно добить ещё 1–2 пункта.";
+    else if(doneTasks===0) gSub="Сделай хотя бы один маленький шаг.";
+    else gSub="Уже есть движение, но потенциал всё ещё огромный.";
+  }else{
+    gSub="Добавь 2–3 базовых пункта (ум, тело, дело).";
+  }
+  growthBlock.innerHTML=
+    `<div class="home-block-header">
+       <div class="home-block-title">Развитие</div>
+       <div class="home-block-sub">сегодня</div>
+     </div>
+     <div class="muted-sm">${gText}</div>
+     <div class="muted-sm" style="margin-top:2px;">${gSub}</div>`;
+  todayBox.appendChild(growthBlock);
+
+  // список задач дня (чекбоксы)
+  const list=document.getElementById("home-growth-list");
+  list.innerHTML="";
+  const checks=state.growthChecks[t]||{};
+  if(!activeTasks.length){
+    document.getElementById("home-growth-meta").textContent="Нет активных пунктов.";
+    list.innerHTML='<div class="muted-sm">Задай пункты во вкладке «Рост».</div>';
+  }else{
+    document.getElementById("home-growth-meta").textContent=`${doneTasks}/${totalTasks} выполнено.`;
+    activeTasks.forEach(task=>{
+      const item=document.createElement("div");
+      item.className="list-item";
+      item.innerHTML=
+        `<div class="list-item-header">
+           <div>${task.title}</div>
+           <div class="muted-sm">${task.category||""}</div>
+         </div>
+         <div class="muted-sm">
+           <label>
+             <input type="checkbox" data-home-task="${task.id}" ${checks[task.id]?"checked":""}>
+             <span>Сделано сегодня</span>
+           </label>
+         </div>`;
+      list.appendChild(item);
+    });
+  }
+}
+
+/* SLEEP */
+function renderSleep(){
+  const list=document.getElementById("sleep-list");
+  const meta=document.getElementById("sleep-meta");
+  list.innerHTML="";
+  const entries=state.sleepEntries.slice().sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+  const last7=entries.slice(0,7);
+  if(!entries.length){
+    meta.textContent="Записей пока нет.";
+    list.innerHTML='<div class="muted-sm">Запиши хотя бы последнюю ночь.</div>';
+  }else{
+    const avg = entries.reduce((sum,e)=> sum+(e.hours||0),0)/entries.length;
+    meta.textContent=`ночей: ${entries.length} · ср. ${avg.toFixed(1)} ч`;
+    last7.forEach(e=>{
+      const div=document.createElement("div");
+      div.className="list-item";
+      const qual = e.quality!=null?`качество ${e.quality}/5`:"";
+      div.innerHTML=
+        `<div class="list-item-header">
+           <div>${formatDateShort(e.date)} · ${e.hours!=null?e.hours.toFixed(1)+" ч":"—"}</div>
+           <div class="muted-sm">${qual}</div>
+         </div>
+         <div class="muted-sm">
+           ${e.start||"--:--"} → ${e.end||"--:--"}
+         </div>
+         ${e.note?`<div class="muted-sm" style="margin-top:3px;">${e.note}</div>`:""}`;
+      list.appendChild(div);
+    });
+  }
+
+  const t = todayKey();
+  const dateInput=document.getElementById("sleep-date");
+  if(dateInput && !dateInput.value) dateInput.value=t;
+  setText("sleep-form-meta","Старайся держать примерно одинаковое время сна.");
+}
+
+function saveSleep(){
+  const date = document.getElementById("sleep-date").value || todayKey();
+  const start = document.getElementById("sleep-start").value;
+  const end = document.getElementById("sleep-end").value;
+  const qRaw = document.getElementById("sleep-quality").value;
+  const note = document.getElementById("sleep-note").value.trim();
+  const hours = calcSleepHours(start,end);
+  if(hours==null){
+    alert("Нужно указать время, во сколько лёг и проснулся.");
+    return;
+  }
+  let quality=null;
+  if(qRaw){
+    const qNum=Number(qRaw);
+    if(qNum>=1 && qNum<=5) quality=qNum;
+  }
+  // перезапись по дате (одна запись на ночь)
+  const existingIndex = state.sleepEntries.findIndex(e=>e.date===date);
+  const entry={id:existingIndex>=0?state.sleepEntries[existingIndex].id:genId("sl"),date,start,end,hours,quality,note};
+  if(existingIndex>=0) state.sleepEntries[existingIndex]=entry;
+  else state.sleepEntries.push(entry);
+  saveState();
+  renderSleep();renderHome();
+}
+
+/* READING */
+function renderBooksSelect(){
+  const select=document.getElementById("read-book-select");
+  select.innerHTML="";
+  if(!state.books.length){
+    const opt=document.createElement("option");
+    opt.value="";
+    opt.textContent="Сначала добавь книгу";
+    select.appendChild(opt);
+    return;
+  }
+  state.books.forEach(b=>{
+    const opt=document.createElement("option");
+    opt.value=b.id;
+    let progress="";
+    if(b.totalPages){
+      const perc=Math.min(100,Math.round((b.pagesRead||0)/b.totalPages*100));
+      progress=` · ${perc}%`;
+    }
+    opt.textContent=b.title+progress;
+    select.appendChild(opt);
+  });
+}
+
+function renderReading(){
+  const t=todayKey();
+  const todaySessions = state.readingSessions.filter(s=>s.date===t);
+  const pagesToday = todaySessions.reduce((sum,s)=>sum+(s.pages||0),0);
+  const minsToday = todaySessions.reduce((sum,s)=>sum+(s.minutes||0),0);
+  const goal=state.profile.readGoal||20;
+  setText("read-today-meta",`страниц: ${pagesToday}/${goal} · минут: ${minsToday}`);
+
+  const sessBox=document.getElementById("read-today-sessions");
+  if(!todaySessions.length){
+    sessBox.textContent="Сегодня ещё не читал — начни хотя бы с 5–10 страниц.";
+  }else{
+    const byBook={};
+    todaySessions.forEach(s=>{
+      byBook[s.bookId]=(byBook[s.bookId]||0)+(s.pages||0);
+    });
+    const parts=[];
+    for(const bookId in byBook){
+      const book=state.books.find(b=>b.id===bookId);
+      const name=book?book.title:"книга";
+      parts.push(`${name}: ${byBook[bookId]} стр`);
+    }
+    sessBox.textContent=parts.join(" · ");
+  }
+
+  // книги список
+  const meta=document.getElementById("books-meta");
+  const list=document.getElementById("books-list");
+  list.innerHTML="";
+  if(!state.books.length){
+    meta.textContent="Книг пока нет.";
+    list.innerHTML='<div class="muted-sm">Добавь книгу, которую ты читаешь.</div>';
+  }else{
+    const totalPages=state.books.reduce((s,b)=>s+(b.pagesRead||0),0);
+    meta.textContent=`книг: ${state.books.length} · прочитано страниц: ${totalPages}`;
+    state.books.forEach(b=>{
+      const div=document.createElement("div");
+      div.className="list-item";
+      const perc=b.totalPages?Math.min(100,Math.round((b.pagesRead||0)/b.totalPages*100)):null;
+      div.innerHTML=
+        `<div class="list-item-header">
+           <div>${b.title}</div>
+           <div class="muted-sm">${b.author||""}</div>
+         </div>
+         <div class="muted-sm">
+           ${b.pagesRead||0} / ${b.totalPages||"?"} стр ${perc!=null?`· ${perc}%`:""}
+         </div>
+         <div class="btn-row">
+           <button class="btn btn-ghost" data-book-act="edit" data-id="${b.id}"><span class="icon">✏️</span><span>Редакт.</span></button>
+           <button class="btn btn-ghost" data-book-act="del" data-id="${b.id}"><span class="icon">🗑️</span><span>Удалить</span></button>
+         </div>`;
+      list.appendChild(div);
+    });
+  }
+  renderBooksSelect();
+}
+
+function addReadingSession(){
+  const bookId=document.getElementById("read-book-select").value;
+  if(!bookId){
+    alert("Сначала добавь и выбери книгу.");
+    return;
+  }
+  const pagesRaw=document.getElementById("read-pages").value;
+  const minsRaw=document.getElementById("read-minutes").value;
+  const pages=pagesRaw?Number(pagesRaw):0;
+  const minutes=minsRaw?Number(minsRaw):0;
+  if(!pages && !minutes){
+    alert("Укажи хотя бы страницы или минуты.");
+    return;
+  }
+  const t=todayKey();
+  const session={id:genId("rs"),date:t,bookId,pages:isNaN(pages)?0:pages,minutes:isNaN(minutes)?0:minutes};
+  state.readingSessions.push(session);
+  const book=state.books.find(b=>b.id===bookId);
+  if(book) book.pagesRead=(book.pagesRead||0)+session.pages;
+  document.getElementById("read-pages").value="";
+  document.getElementById("read-minutes").value="";
+  saveState();
+  renderReading();renderStats();renderHome();
+}
+
+function addBook(){
+  const title=prompt("Название книги:");
+  if(!title)return;
+  const author=prompt("Автор (необязательно):")||"";
+  const totalRaw=prompt("Сколько страниц в книге? (можно пусто)");
+  let totalPages=parseInt(totalRaw,10);
+  if(isNaN(totalPages)) totalPages=0;
+  state.books.push({id:genId("bk"),title,author,totalPages,pagesRead:0});
+  saveState();
+  renderReading();
+}
+
+function handleBookAction(e){
+  const btn=e.target.closest("button[data-book-act]");
+  if(!btn)return;
+  const act=btn.dataset.bookAct;
+  const id=btn.dataset.id;
+  const book=state.books.find(b=>b.id===id);
+  if(!book)return;
+  if(act==="edit"){
+    const title=prompt("Название:",book.title)||book.title;
+    const author=prompt("Автор:",book.author||"")||"";
+    const totalRaw=prompt("Страниц всего:",book.totalPages||"")||book.totalPages;
+    const total=parseInt(totalRaw,10);
+    book.title=title;
+    book.author=author;
+    if(!isNaN(total)) book.totalPages=total;
+  }else if(act==="del"){
+    if(!confirm("Удалить книгу?"))return;
+    state.books=state.books.filter(b=>b.id!==id);
+    // сессии не трогаем, это история
+  }
+  saveState();
+  renderReading();
+}
+
+/* GROWTH */
+function renderGrowth(){
+  // сегодня
+  const t=todayKey();
+  const listToday=document.getElementById("growth-today-list");
+  const metaToday=document.getElementById("growth-today-meta");
+  const active=state.growthTasks.filter(g=>g.active);
+  const checks=state.growthChecks[t]||{};
+  const done=active.reduce((n,g)=>n+(checks[g.id]?1:0),0);
+  listToday.innerHTML="";
+  if(!active.length){
+    metaToday.textContent="Нет активных пунктов.";
+    listToday.innerHTML='<div class="muted-sm">Задай пункты ниже.</div>';
+  }else{
+    const perc=Math.round(done/active.length*100);
+    metaToday.textContent=`${done}/${active.length} · ${perc}%`;
+    active.forEach(task=>{
+      const item=document.createElement("div");
+      item.className="list-item";
+      item.innerHTML=
+        `<div class="list-item-header">
+           <div>${task.title}</div>
+           <div class="muted-sm">${task.category||""}</div>
+         </div>
+         <div class="muted-sm">
+           <label>
+             <input type="checkbox" data-growth-today="${task.id}" ${checks[task.id]?"checked":""}>
+             <span>Сделано сегодня</span>
+           </label>
+         </div>`;
+      listToday.appendChild(item);
+    });
+  }
+
+  // список задач
+  const list=document.getElementById("growth-task-list");
+  const meta=document.getElementById("growth-tasks-meta");
+  list.innerHTML="";
+  meta.textContent=`всего: ${state.growthTasks.length} · активных: ${active.length}`;
+  if(!state.growthTasks.length){
+    list.innerHTML='<div class="muted-sm">Добавь 2–5 ключевых пунктов (ум, тело, дело).</div>';
+  }else{
+    state.growthTasks.forEach(task=>{
+      const div=document.createElement("div");
+      div.className="list-item";
+      div.dataset.id=task.id;
+      div.innerHTML=
+        `<div class="list-item-header">
+           <div>${task.title}</div>
+           <div class="chip ${task.active?"chip-good":""}">
+             ${task.category||""} · ${task.freq||"daily"}${task.active?"":" · выкл"}
+           </div>
+         </div>
+         <div class="btn-row">
+           <button class="btn btn-ghost" data-task-act="toggle"><span class="icon">🔁</span><span>${task.active?"Выключить":"Включить"}</span></button>
+           <button class="btn btn-ghost" data-task-act="edit"><span class="icon">✏️</span><span>Редакт.</span></button>
+           <button class="btn btn-ghost" data-task-act="del"><span class="icon">🗑️</span><span>Удалить</span></button>
+         </div>`;
+      list.appendChild(div);
+    });
+  }
+}
+
+function addGrowthTask(){
+  const title=prompt("Название пункта (например, «Английский 20 минут»):");
+  if(!title)return;
+  const category=prompt("Категория (ум / тело / дело):","ум")||"ум";
+  const freq=prompt("Частота (daily / weekly):","daily")||"daily";
+  state.growthTasks.push({id:genId("gt"),title,category,freq,active:true});
+  saveState();
+  renderGrowth();renderHome();renderStats();
+}
+function handleGrowthTaskAction(e){
+  const btn=e.target.closest("button[data-task-act]");
+  if(!btn)return;
+  const act=btn.dataset.taskAct;
+  const item=btn.closest(".list-item");
+  if(!item)return;
+  const id=item.dataset.id;
+  const task=state.growthTasks.find(t=>t.id===id);
+  if(!task)return;
+  if(act==="toggle"){
+    task.active=!task.active;
+  }else if(act==="edit"){
+    const title=prompt("Название:",task.title)||task.title;
+    const category=prompt("Категория:",task.category||"")||task.category;
+    const freq=prompt("Частота (daily/weekly):",task.freq||"daily")||task.freq;
+    task.title=title;task.category=category;task.freq=freq;
+  }else if(act==="del"){
+    if(!confirm("Удалить пункт?"))return;
+    state.growthTasks=state.growthTasks.filter(t=>t.id!==id);
+  }
+  saveState();
+  renderGrowth();renderHome();renderStats();
+}
+
+/* STATS */
+function renderStats(){
+  const keys=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();
+    d.setDate(d.getDate()-i);
+    d.setHours(0,0,0,0);
+    keys.push(d.toISOString().slice(0,10));
+  }
+
+  // сон
+  const sleepGoal=state.profile.sleepGoal||7;
+  const sleepBars=document.getElementById("stats-sleep-bars");
+  sleepBars.innerHTML="";
+  let sumHours=0,countNights=0,meetGoal=0;
+  keys.forEach(k=>{
+    const e=state.sleepEntries.find(sl=>sl.date===k);
+    const hours=e?e.hours:0;
+    if(e && e.hours!=null){
+      sumHours+=hours;countNights++;
+      if(hours>=sleepGoal)meetGoal++;
+    }
+    const perc=Math.min(100,Math.round((hours||0)/Math.max(1,sleepGoal)*100));
+    const row=document.createElement("div");
+    row.className="stat-item";
+    row.innerHTML=
+      `<div class="stat-label">${formatDateShort(k)}</div>
+       <div class="stat-bar"><div class="stat-fill" style="width:${perc}%;"></div></div>
+       <div class="stat-val">${hours?hours.toFixed(1):"—"}</div>`;
+    sleepBars.appendChild(row);
+  });
+  if(!countNights){
+    setText("stats-sleep-meta","Нет записей за последние 7 дней.");
+  }else{
+    const avg=sumHours/countNights;
+    setText("stats-sleep-meta",`ср. ${avg.toFixed(1)} ч · ночей ≥ цели: ${meetGoal}/${countNights}`);
+  }
+
+  // чтение
+  const readGoal=state.profile.readGoal||20;
+  const readBars=document.getElementById("stats-read-bars");
+  readBars.innerHTML="";
+  let sumPages=0,daysWithRead=0;
+  keys.forEach(k=>{
+    const sessions=state.readingSessions.filter(s=>s.date===k);
+    const pages=sessions.reduce((sum,s)=>sum+(s.pages||0),0);
+    if(pages>0){sumPages+=pages;daysWithRead++;}
+    const perc=Math.min(100,Math.round(pages/Math.max(1,readGoal)*100));
+    const row=document.createElement("div");
+    row.className="stat-item";
+    row.innerHTML=
+      `<div class="stat-label">${formatDateShort(k)}</div>
+       <div class="stat-bar"><div class="stat-fill" style="width:${perc}%;"></div></div>
+       <div class="stat-val">${pages||"—"}</div>`;
+    readBars.appendChild(row);
+  });
+  if(!daysWithRead){
+    setText("stats-read-meta","В эти 7 дней чтения не было или ты не отмечал.");
+  }else{
+    const avg=sumPages/daysWithRead;
+    setText("stats-read-meta",`ср. ${avg.toFixed(1)} стр в день с чтением.`);
+  }
+
+  // развитие
+  const growthBars=document.getElementById("stats-growth-bars");
+  growthBars.innerHTML="";
+  let sumPerc=0,daysWithTasks=0;
+  keys.forEach(k=>{
+    const active=state.growthTasks.filter(g=>g.active);
+    const total=active.length;
+    let percDay=null;
+    if(total>0){
+      const checks=state.growthChecks[k]||{};
+      const done=active.reduce((n,g)=>n+(checks[g.id]?1:0),0);
+      percDay=Math.round(done/total*100);
+      sumPerc+=percDay;
+      daysWithTasks++;
+    }
+    const row=document.createElement("div");
+    row.className="stat-item";
+    row.innerHTML=
+      `<div class="stat-label">${formatDateShort(k)}</div>
+       <div class="stat-bar"><div class="stat-fill" style="width:${percDay!=null?percDay:0}%;"></div></div>
+       <div class="stat-val">${percDay!=null?percDay+"%":"—"}</div>`;
+    growthBars.appendChild(row);
+  });
+  if(!daysWithTasks){
+    setText("stats-growth-meta","Пока мало отметок по развитию.");
+  }else{
+    const avg=sumPerc/daysWithTasks;
+    setText("stats-growth-meta",`средняя дисциплина ≈ ${avg.toFixed(0)}%`);
+  }
+}
+
+/* SETTINGS */
+function renderSettings(){
+  setText("settings-meta","Всё локально, без аккаунтов.");
+  document.getElementById("settings-name").value=state.profile.name||"";
+  document.getElementById("settings-sleep-goal").value=state.profile.sleepGoal||7;
+  document.getElementById("settings-read-goal").value=state.profile.readGoal||20;
+}
+function saveSettings(){
+  const name=document.getElementById("settings-name").value.trim();
+  const sleepGoal=parseFloat(document.getElementById("settings-sleep-goal").value)||7;
+  const readGoal=parseInt(document.getElementById("settings-read-goal").value,10)||20;
+  state.profile.name=name;
+  state.profile.sleepGoal=sleepGoal;
+  state.profile.readGoal=readGoal;
+  saveState();
+  updateHeader();
+  renderHome();
+  renderStats();
+}
+
+/* EXPORT / IMPORT */
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="growthflow_backup.json";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  loadState();
+  updateHeader();
+  setInterval(updateHeader,60000);
+
+  renderHome();
+  renderSleep();
+  renderReading();
+  renderGrowth();
+  renderStats();
+  renderSettings();
+
+  // NAV
+  document.querySelectorAll(".nav-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const view=btn.dataset.view;
+      document.querySelectorAll(".view").forEach(v=>v.classList.remove("view-active"));
+      document.getElementById("view-"+view).classList.add("view-active");
+      document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("nav-btn-active"));
+      btn.classList.add("nav-btn-active");
+
+      if(view==="home")renderHome();
+      if(view==="sleep")renderSleep();
+      if(view==="reading")renderReading();
+      if(view==="growth")renderGrowth();
+      if(view==="stats")renderStats();
+      if(view==="settings")renderSettings();
+    });
+  });
+
+  // HOME чекбоксы задач
+  document.getElementById("home-growth-list").addEventListener("change",e=>{
+    const cb=e.target.closest("input[data-home-task]");
+    if(!cb)return;
+    const id=cb.dataset.homeTask;
+    const t=todayKey();
+    if(!state.growthChecks[t])state.growthChecks[t]={};
+    if(cb.checked)state.growthChecks[t][id]=true;
+    else delete state.growthChecks[t][id];
+    saveState();
+    renderHome();renderGrowth();renderStats();
+  });
+
+  // SLEEP
+  document.getElementById("sleep-save").addEventListener("click",saveSleep);
+
+  // READING
+  document.getElementById("read-save").addEventListener("click",addReadingSession);
+  document.getElementById("book-add").addEventListener("click",addBook);
+  document.getElementById("books-list").addEventListener("click",handleBookAction);
+
+  // GROWTH
+  document.getElementById("growth-add").addEventListener("click",addGrowthTask);
+  document.getElementById("growth-today-list").addEventListener("change",e=>{
+    const cb=e.target.closest("input[data-growth-today]");
+    if(!cb)return;
+    const id=cb.dataset.growthToday;
+    const t=todayKey();
+    if(!state.growthChecks[t])state.growthChecks[t]={};
+    if(cb.checked)state.growthChecks[t][id]=true;
+    else delete state.growthChecks[t][id];
+    saveState();
+    renderGrowth();renderHome();renderStats();
+  });
+  document.getElementById("growth-task-list").addEventListener("click",handleGrowthTaskAction);
+
+  // SETTINGS
+  document.getElementById("settings-save").addEventListener("click",saveSettings);
+  document.getElementById("export-json").addEventListener("click",exportJSON);
+  document.getElementById("import-json").addEventListener("change",e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const obj=JSON.parse(reader.result);
+        if(obj && typeof obj==="object"){
+          state=obj;
+          saveState();
+          location.reload();
+        }else{
+          alert("Некорректный JSON.");
+        }
+      }catch(err){
+        console.error(err);
+        alert("Ошибка при чтении JSON.");
+      }
+    };
+    reader.readAsText(file);
+  });
+});
+</script>
+</body>
+</html>
